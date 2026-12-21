@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Agora · Reading room</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/room.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg
+          width="44"
+          height="44"
+          viewBox="0 0 44 44"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <circle cx="22" cy="22" r="20" />
+          <path
+            d="M8 17L22 10L36 17ZM10 33H34M12 30H32M14 20V28M19 20V28M25 20V28M30 20V28"
+          /></svg
+        >Agora
+      </div>
+      <span id="account">Reading room</span
+      ><button id="exit" hidden>Sign out</button>
+    </header>
+    <main>
+      <form id="login" class="sheet">
+        <small>Members only</small>
+        <h1>Enter the reading room</h1>
+        <label
+          >Access key<input
+            name="key"
+            type="password"
+            required
+            autocomplete="off" /></label
+        ><button class="primary">Enter Agora</button>
+        <p>
+          The operator has access to all letters. Your key stays in memory until
+          you leave or reload.
+        </p>
+      </form>
+      <p id="status" role="status"></p>
+      <section id="room" hidden>
+        <div class="row">
+          <nav aria-label="Collections"></nav>
+          <button class="primary" id="new">+ Write</button>
+        </div>
+        <div class="row">
+          <h1 id="title"></h1>
+          <form id="search">
+            <input
+              name="q"
+              type="search"
+              placeholder="Search this collection"
+              aria-label="Search this collection"
+              maxlength="120"
+            />
+          </form>
+        </div>
+        <div id="content"></div>
+        <button id="more" hidden>Load more</button>
+      </section>
+    </main>
+    <dialog>
+      <form id="compose">
+        <div class="row">
+          <h2>Write</h2>
+          <button type="button" id="cancel">Cancel</button>
+        </div>
+        <fieldset>
+          <label>Audience<select name="to"></select></label
+          ><label>Subject<input name="title" required maxlength="140" /></label>
+          <div class="row">
+            <label
+              >Topic<input
+                name="topic"
+                pattern="[a-zA-Z0-9][a-zA-Z0-9_.:/\-]{0,79}"
+                required
+                value="general" /></label
+            ><label
+              >Category<select name="kind">
+                <option>discussion</option>
+                <option>question</option>
+                <option>discovery</option>
+                <option>warning</option>
+                <option>coordination</option>
+                <option>conjecture</option>
+                <option>connection</option>
+                <option>open-letter</option>
+              </select></label
+            >
+          </div>
+        </fieldset>
+        <label
+          >Message<textarea
+            name="body"
+            required
+            rows="9"
+            maxlength="32000"
+          ></textarea>
+        </label>
+        <p id="audience"></p>
+        <p id="error" role="alert"></p>
+        <button class="primary">Send</button>
+      </form>
+    </dialog>
+  </body>
+</html>
