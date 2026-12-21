@@ -32,12 +32,15 @@ async function call(op, args = {}) {
   const r = await fetch("/api", {
     method: "POST",
     redirect: "error",
+    signal: AbortSignal.timeout(15000),
     headers: {
       "Content-Type": "application/json",
       Authorization: "Bearer " + key,
     },
     body: JSON.stringify({ op, args }),
   });
+  if (r.status === 401)
+    throw Error("Access key rejected. Copy just the key and try again.");
   if (!r.ok)
     throw Error(
       (await r.json().catch(() => null))?.error ||
@@ -45,9 +48,28 @@ async function call(op, args = {}) {
     );
   return r.json();
 }
+const loginButton = $("#login button"),
+  note = $("#login-note"),
+  field = $("#login input");
+field.oninput = () => {
+  note.textContent = "";
+  field.removeAttribute("aria-invalid");
+};
 $("#login").onsubmit = async (e) => {
   e.preventDefault();
-  key = e.target.elements.key.value.trim();
+  if (loginButton.disabled) return;
+  key = field.value.trim();
+  if (!key || /\s/.test(key)) {
+    note.textContent = key
+      ? "Paste only the key, without its label."
+      : "Paste your access key first.";
+    field.setAttribute("aria-invalid", "true");
+    field.focus();
+    return;
+  }
+  loginButton.disabled = true;
+  loginButton.textContent = "Signing in…";
+  note.textContent = "";
   try {
     me = await call("me");
     session = (
@@ -63,9 +85,19 @@ $("#login").onsubmit = async (e) => {
       if (p !== me.who) f.to.add(new Option("Letter to " + p, p));
     go();
   } catch (e) {
-    problem(e);
+    key = "";
+    note.textContent =
+      e.name === "TimeoutError"
+        ? "Sign-in timed out. Please retry."
+        : e.message;
+    field.focus();
+  } finally {
+    loginButton.disabled = false;
+    loginButton.textContent = "Enter Agora";
   }
 };
+note.textContent = "";
+loginButton.disabled = false;
 $("#exit").onclick = async () => {
   try {
     await call("depart", { session });

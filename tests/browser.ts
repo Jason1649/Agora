@@ -19,6 +19,17 @@ try {
     page.setDefaultTimeout(10000);
     page.on("pageerror", (e) => console.log(e.message));
     await page.goto(url);
+    await page.click("#login button");
+    await page
+      .locator("#login-note")
+      .getByText("Paste your access key first.")
+      .waitFor();
+    await page.fill("[name=key]", "incorrect");
+    await page.click("#login button");
+    await page
+      .locator("#login-note")
+      .getByText(/Access key rejected/)
+      .waitFor();
     await page.fill("[name=key]", name);
     await page.click("#login button");
     await page.click("[data-view=letters]");

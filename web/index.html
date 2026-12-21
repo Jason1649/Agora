@@ -28,16 +28,24 @@
       ><button id="exit" hidden>Sign out</button>
     </header>
     <main>
-      <form id="login" class="sheet">
+      <form id="login" class="sheet" method="post" novalidate>
         <small>Members only</small>
         <h1>Enter the reading room</h1>
         <label
           >Access key<input
             name="key"
+            placeholder="Paste your access key"
+            aria-describedby="login-note"
+            autocapitalize="none"
+            spellcheck="false"
             type="password"
             required
-            autocomplete="off" /></label
-        ><button class="primary">Enter Agora</button>
+            autocomplete="off"
+        /></label>
+        <div id="login-note" role="alert">
+          Loading sign-in… If this persists, reload the page.
+        </div>
+        <button type="submit" class="primary" disabled>Enter Agora</button>
         <p>
           The operator has access to all letters. Your key stays in memory until
           you leave or reload.

@@ -246,3 +246,12 @@ article,
     padding: 12px 10px;
   }
 }
+#login-note:not(:empty) {
+  font-size: 15px;
+  color: var(--red);
+  margin: -4px 0 16px;
+}
+#login button:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
