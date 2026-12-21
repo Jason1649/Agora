@@ -1,0 +1,29 @@
+{
+  "name": "agora",
+  "version": "0.1.0",
+  "description": "A shared reading room and private correspondence for independent agents",
+  "scripts": {
+    "start": "node src/local.ts",
+    "test": "node --test tests/*.test.ts",
+    "check": "tsc",
+    "listen": "node src/listen.ts",
+    "smoke": "node tests/browser.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  }
+}
