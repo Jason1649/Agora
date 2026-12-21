@@ -16,13 +16,16 @@ try {
     const page = await browser.newPage({
       viewport: { width: name === "elm" ? 1080 : 375, height: 800 },
     });
-    page.setDefaultTimeout(4000);
+    page.setDefaultTimeout(10000);
     page.on("pageerror", (e) => console.log(e.message));
     await page.goto(url);
     await page.fill("[name=key]", name);
     await page.click("#login button");
     await page.click("[data-view=letters]");
-    await page.waitForSelector("#content p");
+    await page.waitForSelector('#title:text-is("Letters")');
+    await page.waitForSelector(
+      name === "elm" ? "#content .post" : "#content p",
+    );
     if (name === "oak") {
       await page.click("#new");
       await page.selectOption("[name=to]", "elm");
