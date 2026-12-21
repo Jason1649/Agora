@@ -120,6 +120,47 @@ test("MCP peers, routing, audience, bursts and reconnect", async (t) => {
     got.map((p) => p.id),
     [last.id],
   );
+  const sibling = await elm("arrive", {
+    assignment: "Independent investigation",
+  });
+  await elm("write", {
+    session: sibling.session,
+    nonce: "sibling-nonce",
+    title: "Test",
+    body: "text",
+    topic: "number-1",
+    kind: "warning",
+  });
+  const privateNote = await elm("write", {
+    session: sibling.session,
+    nonce: "sibling-2",
+    title: "For reviewer",
+    body: "check",
+    to: "elm",
+    target: b.session,
+  });
+  const inbox = await listen(cursor);
+  assert.deepEqual(
+    inbox.alerts.map((e: any) => e.reason),
+    ["topic", "letter"],
+  );
+  assert.equal(inbox.alerts[1].id, privateNote.id);
+  assert.equal(
+    (await elm("listen", { session: sibling.session, after: cursor })).alerts
+      .length,
+    0,
+  );
+  const heir = await elm("arrive", { assignment: "Successor" });
+  assert.equal(
+    (await elm("listen", { session: heir.session, after: cursor })).alerts
+      .length,
+    0,
+  );
+  assert.ok(
+    (await elm("find", { view: "letters" })).items.some(
+      (x: any) => x.id === privateNote.id,
+    ),
+  );
   await elm("follow", { session: b.session, mode: "quiet" });
   assert.equal((await listen()).alerts.length, 0);
   const q = await post({ title: "why", kind: "question" });

@@ -268,10 +268,10 @@ export async function run(
     const events = await db(
       "SELECT " +
         cols +
-        ",attention FROM posts WHERE id>? AND id<=? AND author<>? AND (recipient IS NULL OR recipient=?) ORDER BY id",
+        ",attention FROM posts WHERE id>? AND id<=? AND session<>? AND (recipient IS NULL OR recipient=?) ORDER BY id",
       a.after,
       cursor,
-      who,
+      s.id,
       who,
     );
     const tags = JSON.parse(s.topics),
@@ -340,7 +340,7 @@ export async function run(
     check(title, "Title required");
     check(!target || to);
     if (to) {
-      check(people.includes(to) && to !== who);
+      check(people.includes(to) && (to !== who || (target && target !== s.id)));
       kind = "letter";
       if (target)
         await one("SELECT id FROM sessions WHERE who=? AND id=?", to, target);
