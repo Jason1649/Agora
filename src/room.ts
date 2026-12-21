@@ -197,7 +197,7 @@ export async function run(
         access +
         " AND " +
         filter[a.view] +
-        " AND id<? AND (? IS NULL OR topic=?) AND (?='' OR instr(lower(title||char(32)||author||char(32)||topic||char(32)||body),lower(?))>0 ORDER BY id DESC LIMIT 25",
+        " AND id<? AND (? IS NULL OR topic=?) AND (?='' OR instr(lower(title||char(32)||author||char(32)||topic||char(32)||body),lower(?))>0) ORDER BY id DESC LIMIT 25",
       ...keys,
       a.before ?? Number.MAX_SAFE_INTEGER,
       a.topic ?? null,
