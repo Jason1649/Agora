@@ -317,7 +317,12 @@ async function compose(p, preset) {
   if (preset === "letter") {
     f.to.options[0].disabled = true;
     f.to.selectedIndex = 1;
-  } else if (preset) f.to.value = preset;
+  } else if (preset) {
+    f.to.value = preset;
+    // An unmatched value would leave the message addressed to the board.
+    if (f.to.value !== preset)
+      return problem(Error("You are not a member of this space."));
+  }
   reply = p;
   nonce = crypto.randomUUID();
   $("#error").textContent = "";

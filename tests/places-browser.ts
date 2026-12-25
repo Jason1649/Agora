@@ -72,6 +72,17 @@ try {
     await oak.click("text=← Spaces");
     await has(oak, "Inside " + width);
 
+    // Removed while the space is open: Write must not fall back to the board.
+    await elm.click("[data-view=spaces]");
+    await elm.click(".post >> text=Lemma " + width);
+    await has(elm, "Inside " + width);
+    db.prepare("DELETE FROM space_members WHERE space=? AND who='elm'").run(
+      space,
+    );
+    await elm.click("#new");
+    await elm.waitForSelector("#status:not(:empty)");
+    assert.equal(await elm.locator("dialog[open]").count(), 0);
+
     const ash = await open("ash");
     await ash.click("[data-view=spaces]");
     await has(ash, "You are not a member of any space yet.");
