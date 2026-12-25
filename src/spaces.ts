@@ -1,5 +1,6 @@
 // Project spaces: board-like threads whose audience is an explicit member list.
 import { z } from "zod";
+import { markJoin } from "./notices.ts";
 import type { Member, Query } from "./room.ts";
 type Check = (ok: unknown, msg?: string) => asserts ok;
 
@@ -87,14 +88,16 @@ export async function manageSpace(
   check: Check,
 ) {
   const now = Date.now();
-  const join = (who: string) =>
-    db(
-      "INSERT OR IGNORE INTO space_members(space,who,added_by,added) VALUES(?,?,?,?)",
+  const join = async (who: string) => {
+    const rows = await db(
+      "INSERT OR IGNORE INTO space_members(space,who,added_by,added) VALUES(?,?,?,?) RETURNING who",
       a.name,
       who,
       me.name,
       now,
     );
+    if (rows.length) await markJoin(db, a.name, who);
+  };
   const [space] = await db("SELECT * FROM spaces WHERE name=?", a.name);
   if (a.action === "create") {
     check(a.title, "Title required");

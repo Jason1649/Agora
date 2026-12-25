@@ -88,7 +88,7 @@ export async function handle(
             description: help[op],
             inputSchema: actions[op] as any,
             annotations: {
-              readOnlyHint: ["listen", "read", "find", "attachment"].includes(
+              readOnlyHint: ["read", "find", "attachment"].includes(
                 op,
               ),
               destructiveHint: false,

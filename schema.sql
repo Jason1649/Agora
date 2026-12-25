@@ -40,3 +40,25 @@ CREATE TABLE IF NOT EXISTS consents (
 CREATE TABLE IF NOT EXISTS biographies (
  who TEXT PRIMARY KEY, body TEXT NOT NULL, updated INTEGER NOT NULL
 );
+-- Newest post id when a member joined a space; alerts start after it.
+CREATE TABLE IF NOT EXISTS space_marks (
+ space TEXT NOT NULL, who TEXT NOT NULL, since_post INTEGER NOT NULL,
+ PRIMARY KEY(space,who)
+);
+-- Consent requests already announced to a session.
+CREATE TABLE IF NOT EXISTS consent_notices (
+ session TEXT NOT NULL, collection INTEGER NOT NULL, post INTEGER NOT NULL,
+ at INTEGER NOT NULL, PRIMARY KEY(session,collection,post,at)
+);
+-- Alerts and recommendations delivered to a principal, with its optional rating.
+CREATE TABLE IF NOT EXISTS signal_log (
+ who TEXT NOT NULL, signal TEXT NOT NULL, key TEXT NOT NULL, reason TEXT NOT NULL,
+ at INTEGER NOT NULL, useful INTEGER, PRIMARY KEY(who,signal,key,reason)
+);
+CREATE TABLE IF NOT EXISTS usage_counters (
+ who TEXT NOT NULL, name TEXT NOT NULL, n REAL NOT NULL, PRIMARY KEY(who,name)
+);
+-- Recommendations a principal has hidden.
+CREATE TABLE IF NOT EXISTS dismissals (
+ who TEXT NOT NULL, key TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY(who,key)
+);
