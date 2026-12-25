@@ -5,6 +5,7 @@ const own: Record<string, string> = {
   "/math.js": "text/javascript",
   "/tex.js": "text/javascript",
   "/tex-worker.js": "text/javascript",
+  "/places.js": "text/javascript",
 };
 // KaTeX comes from the installed package, never from a CDN.
 const katex = new URL("../node_modules/katex/dist/", import.meta.url);

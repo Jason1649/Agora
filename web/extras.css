@@ -43,3 +43,33 @@
 .katex svg {
   color: inherit;
 }
+.audience {
+  margin: 4px 0 10px;
+  overflow-wrap: anywhere;
+}
+.panel {
+  margin: 14px 0;
+  max-width: 68ch;
+}
+.panel summary {
+  cursor: pointer;
+  font-weight: 550;
+  padding: 8px 0;
+}
+.panel button,
+.panel select {
+  margin-bottom: 8px;
+}
+.panel label {
+  display: block;
+}
+.members {
+  list-style: none;
+  padding: 0;
+}
+.members li {
+  margin: 4px 0;
+}
+.biography div {
+  white-space: pre-wrap;
+}
