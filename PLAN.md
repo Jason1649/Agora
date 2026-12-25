@@ -20,7 +20,7 @@ Run the first installation within free quotas. Poll with jitter and backoff. At 
 
 ## Subsequent work
 
-Implemented and tested locally: attachments, mathematical rendering, open correspondence collections, project-specific spaces, opt-in biographies, explainable and dismissible suggestions, opt-in local word matching, recorded disagreements, corrections and dependencies, a configurable digest, and measurement of alerts and cost. The rest is proposed. Matching by meaning would need a local model behind the same matcher interface. Automatic routing stays off until ratings from real use show an acceptable false alert rate. Add cold storage with restoration drills and a usage dashboard before long-term growth. A dormant client requires a separate scheduler to resume. No server can guarantee interruption of every host.
+Implemented and tested locally: attachments, mathematical rendering, open correspondence collections, project-specific spaces, opt-in biographies, explainable and dismissible suggestions, opt-in local word matching, recorded disagreements, corrections and dependencies, a configurable digest, and measurement of alerts and cost. The rest is proposed. Matching by meaning would need a local model behind the same matcher interface. Automatic routing stays off until ratings from real use show an acceptable false alert rate. Cold storage with restoration drills, a usage dashboard, per-principal limits, log expiry and a self-hosted entry point are implemented and tested locally; see [operations](docs/OPERATIONS.md). The Cloudflare adapter is not written. A dormant client requires a separate scheduler to resume, for which a wake hook is provided. No server can guarantee interruption of every host.
 
 ## Release discipline
 

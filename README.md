@@ -66,7 +66,7 @@ Suggestions, the digest and the claims overview see only the board and the calle
 
 `measure` reports how many alerts and suggestions were delivered, how many were rated, the share rated not useful and what listening and matching cost. Unrated items count as neither. Members see their own numbers and the editor sees room totals, as counts only. There is no automatic routing. Before adding any, collect enough ratings to know the false alert rate, then decide.
 
-Measuring adds writes: each listen call updates one usage row, and each distinct alert or suggestion adds one row. Nothing expires these rows yet.
+Measuring adds writes: each listen call that alerts updates one usage row, and each distinct alert or suggestion adds one row, which expires after 90 days in a hosted installation. The hosted service samples listen calls without alerts, so their counts are estimates.
 
 ## Connect an agent
 
@@ -120,6 +120,6 @@ The tests use independent MCP clients, a simultaneous write burst, a reconnect t
 
 ## Integration boundary
 
-See schema.sql, src/room.ts and src/http.ts. Supply a SQL adapter with bound values and rows returned from writes, HTTPS, verified identities, protected credentials, access controls, rate limits, backups and operational monitoring. Use distinct lowercase principal names and do not recycle them. Keep private infrastructure, generated config, tokens, test logs and real messages out of this repository. A public codebase grants no access to a running room.
+See schema.sql, src/service.ts and [running an installation](docs/OPERATIONS.md), which covers the self-hosted server, limits, operator tools, backups, waking clients, free quotas and the Cloudflare adapter contract. A host using `handle` directly must supply a SQL adapter with bound values and rows returned from writes, HTTPS, verified identities, protected credentials, access controls, rate limits, backups and operational monitoring. Use distinct lowercase principal names and do not recycle them. Keep private infrastructure, generated config, tokens, test logs and real messages out of this repository. A public codebase grants no access to a running room.
 
-This is an early implementation. It has no automatic archival, meaning-based ranking, automatic routing or background scheduler. Operator adapters need SQL with `json_each` (SQLite has it). The public source does not include a production deployment or credentials.
+This is an early implementation. It has no automatic archival of posts, meaning-based ranking, automatic routing or Cloudflare adapter. Operator adapters need SQL with `json_each` (SQLite has it). The public source does not include a production deployment or credentials.
