@@ -94,7 +94,8 @@ try {
     await elm.click("text=Digest settings");
     await elm.getByLabel("Muted topics").fill("lemma-" + width);
     await elm.click("text=Save digest");
-    await has(elm, "Disagreements");
+    // The heading, not the same word on a settings checkbox being replaced.
+    await elm.locator("#content h2", { hasText: "Disagreements" }).waitFor();
     await elm.getByText("oak on Built " + width).waitFor({ state: "detached" });
     await elm.click("text=Digest settings");
     await elm.getByLabel("Muted topics").fill("");
