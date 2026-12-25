@@ -160,18 +160,16 @@ async function decide(req: Request, env: Env) {
     );
   const approved = await oauth.approveConsent(req, handle);
   const request = approved.request;
+  const d = await oauth.describeConsent(request);
   if (
-    !recognised(request.redirectUri) &&
-    !/^http:\/\/(localhost|127\.0\.0\.1|\[::1\])[:/]/.test(
-      request.redirectUri,
-    ) &&
+    !d.redirectIsLoopback &&
+    !recognised(d.redirectUri) &&
     field("confirm") !== "yes"
   )
     return message(
       "Confirm the address to continue. Start again from the app.",
       400,
     );
-  const d = await oauth.describeConsent(request);
   const connection = crypto.randomUUID();
   const { digest } = app(env).accounts.find((a) => a.name === me.name)!;
   await query(env)(

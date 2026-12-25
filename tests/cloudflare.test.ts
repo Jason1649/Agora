@@ -384,6 +384,52 @@ test("the adapter serves the room on Workers and D1", async (t) => {
     },
   );
 
+  await t.test("a client with a secret and several addresses", async () => {
+    // The shape reported for Gemini's custom apps.
+    const uris = [1, 2, 3, 4, 5, 6].map(
+      (n) => "https://oauth-redirect.googleusercontent.com/r/test" + n,
+    );
+    const made = await h.register(uris[0], {
+      redirect_uris: uris,
+      token_endpoint_auth_method: "client_secret_post",
+    });
+    assert.equal(made.status, 201);
+    const proof = pkce();
+    const page = await h.consent({
+      client_id: made.body.client_id,
+      redirect_uri: uris[5],
+      code_challenge: proof.challenge,
+      code_challenge_method: "S256",
+    });
+    assert.ok(page.html.includes(uris[5]));
+    const done = await h.submit(page, elm.key, { confirm: "yes" });
+    const code = new URL(done.headers.get("location")!).searchParams.get(
+      "code",
+    )!;
+    const exchange = {
+      grant_type: "authorization_code",
+      code,
+      client_id: made.body.client_id,
+      redirect_uri: uris[5],
+      code_verifier: proof.verifier,
+    };
+    assert.equal((await h.token(exchange)).status, 401);
+    const ok = await h.token({
+      ...exchange,
+      client_secret: made.body.client_secret,
+    });
+    assert.equal(ok.status, 200);
+    assert.equal((await h.tool(ok.body.access_token, "find", {})).status, 200);
+  });
+
+  await t.test("a missing secret says so", async (s) => {
+    const bare = await worker([]);
+    s.after(() => bare.close());
+    const r = await fetch(bare.origin + "/api", { method: "POST", body: "{}" });
+    assert.equal(r.status, 503);
+    assert.match(((await r.json()) as any).error, /ACCOUNTS/);
+  });
+
   await t.test("tokens act as their member until revoked", async () => {
     const one = await h.connect(oak.key);
     const two = await h.connect(elm.key, "http://127.0.0.1:53117/callback");

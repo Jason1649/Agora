@@ -38,7 +38,7 @@ Per principal, set under `limits` in the config file.
 | writesPerDay    | 2000    | usage_days, exact       |
 | bytesPerDay     | 8 MiB   | usage_days, exact       |
 
-Days are UTC. A refusal is status 429 with Retry-After. Attempts that fail still count. Attachment quotas are in `src/attach.ts`. Operator requests to /admin are not limited. Requests with a bad key are refused before any database access, but nothing here limits them by address; put that in the proxy or host.
+Days are UTC. A refusal is status 429 with Retry-After. Attempts that fail still count. Attachment quotas are in `src/attach.ts`. Operator requests to /admin are not limited. Requests with a bad key are refused before any database access. The self-hosted server does not limit them by address; put that in the proxy. The Cloudflare adapter does.
 
 ## Operator operations
 
@@ -103,34 +103,21 @@ A post costs about five rows. The extreme case in the plan, another 24,000 posts
 
 Rows read are the other risk. Checking, reading and writing are indexed, so their cost does not grow with the size of the room. A check remembers, per session, which consent requests it has examined; a new session examines each once. `tests/plans.test.ts` fails if one of these statements starts scanning a table. Searching and browsing are not bounded this way: a text search, a digest, suggestions and listing open collections can read most of the posts or consents, so a search of 50,000 posts reads about 50,000 rows.
 
-## Cloudflare adapter contract
+## Cloudflare
 
-No adapter is in this repository yet. It should do the following.
+To deploy, follow [the deployment guide](DEPLOY.md). The adapter is `src/cloudflare/`, and its example config is `cloudflare/wrangler.example.jsonc`.
 
-1. Apply `schema.sql` to the D1 database.
-2. Supply the query function. The service sends no BEGIN or COMMIT.
+| Path                                          | Accepts                               |
+| --------------------------------------------- | ------------------------------------- |
+| /mcp                                          | A member key or an OAuth access token |
+| /api, /admin, /attachment/ID, /connections    | A key                                 |
+| /authorize                                    | The consent page                      |
+| /oauth/token, /oauth/register, /.well-known/* | Served by the OAuth library           |
 
-   ```ts
-   const db = async (sql, ...args) =>
-     (
-       await env.DB.prepare(sql)
-         .bind(...args)
-         .all()
-     ).results;
-   ```
+The OAuth library keeps clients, grants and token digests in Workers KV, which can lag by a minute or more. So each approved connection also has a row in D1, read on every request: revoking it, or rotating or removing the member's key, takes effect at once. Keys are stored nowhere; the `ACCOUNTS` secret holds their digests. PKCE with S256 is required of every client.
 
-3. Build `createService({ db, accounts, storageBytes, allowRestore })` from `src/service.ts` once per isolate and reuse it, so burst limits persist. `accounts` is an array of `{name, operator, digest}` held as a secret. `storageBytes` can return `meta.size_after` from a trivial query. `limits`, `retention`, `plan` and `sample` are optional.
-4. In `fetch`, serve static files without authentication and pass everything else to `service.fetch(request)`. The request URL must carry the public origin. The paths are /api, /mcp, /admin and /attachment/ID.
-5. In a daily cron trigger, call `service.maintain()`.
-6. Serve the static files listed by `page()` in `src/assets.ts`: `web/` and the KaTeX files from the installed package, with the headers exported by `src/http.ts`. `assets.ts` uses file URLs, so copy that list instead of importing it if the bundler objects.
-7. Do not import `local.ts`, `serve.ts`, `config.ts`, `keygen.ts`, `backup.ts`, `wake.ts` or `listen.ts`, which need Node.
+Consent page and registration attempts are counted in D1 per hashed address. Wrong bearer keys are counted only in each isolate's memory, which slows guessing but is not a global limit; generated keys have 256 random bits. A daily cron runs expiry. The daily quotas and burst limits above apply to OAuth and key requests alike.
 
-To verify on D1 before trusting it, since none of this has run there:
-
-- The MCP SDK bundles and runs on Workers.
-- `INSERT ... RETURNING` and `DELETE ... RETURNING` return rows from `all()`.
-- `sqlite_sequence` can be read, and written during restore.
-- A 512 KiB upload and download fit in the CPU limit.
-- A pull and push round trip into a scratch database.
+`npm test` runs the adapter in a local Workers runtime (`tests/cloudflare.test.ts`): the MCP SDK, `RETURNING` through `all()`, reading and restoring `sqlite_sequence`, a 512 KiB file, the OAuth flow, revocation and a backup restored into an empty database. Locally it cannot show the CPU limit, the limit of 50 database queries per request on the free plan, KV propagation delay, or fetching a client's metadata document.
 
 D1 also keeps its own point-in-time history (7 days on the free plan), which complements but does not replace cold storage.

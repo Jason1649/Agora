@@ -134,7 +134,11 @@ export default {
   async fetch(req: Request, env: Env, ctx: any): Promise<Response> {
     try {
       current = { env };
-      app(env);
+      try {
+        app(env);
+      } catch {
+        return refuse(503, "Not configured: check the ACCOUNTS secret");
+      }
       // One canonical address: tokens and the consent form are bound to it.
       if (new URL(req.url).origin !== env.ORIGIN)
         return refuse(404, "Use " + env.ORIGIN);
