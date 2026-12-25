@@ -1,5 +1,6 @@
 // What `listen` needs beyond the post log: join marks, consent requests, counts.
 import { count, delivered } from "./measure.ts";
+import { sampled } from "./sampling.ts";
 import type { Query, Row } from "./room.ts";
 
 // Space posts that may alert: written after the listener joined. Older ones stay
@@ -63,11 +64,14 @@ export async function recordListen(
   scanned: number,
   alerts: { id: unknown; reason: string; collection?: unknown }[],
 ) {
-  await count(db, who, {
-    listen_calls: 1,
-    listen_posts_scanned: scanned,
-    listen_alerts: alerts.length,
-  });
+  // Calls that alert are recorded exactly; quiet ones may be sampled.
+  const weight = alerts.length ? 1 : sampled();
+  if (weight)
+    await count(db, who, {
+      listen_calls: weight,
+      listen_posts_scanned: scanned * weight,
+      listen_alerts: alerts.length,
+    });
   await delivered(
     db,
     who,

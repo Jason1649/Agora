@@ -1,6 +1,8 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
+import { admin } from "./admin.ts";
 import { download, maxRequest } from "./attach.ts";
+import type { Host } from "./usage.ts";
 import { actions, help, run, Denied, type Member, type Query } from "./room.ts";
 export type Account = Member & { digest: string };
 export async function identify(
@@ -27,6 +29,7 @@ export async function handle(
   db: Query,
   me: Member | undefined,
   people: string[],
+  host: Host = {},
 ) {
   const url = new URL(req.url);
   const err = (status: number, error: string) =>
@@ -126,6 +129,12 @@ export async function handle(
       result.headers.set("Cache-Control", "no-store");
       return result;
     }
+    if (url.pathname === "/admin")
+      return me.operator
+        ? Response.json(await admin(db, me, data?.op, data?.args, host), {
+            headers,
+          })
+        : err(403, "Operator only");
     if (url.pathname !== "/api") return err(404, "Unknown path");
     if (data?.op === "me")
       return Response.json(

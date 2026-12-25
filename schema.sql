@@ -81,3 +81,15 @@ CREATE TABLE IF NOT EXISTS claim_links (
  author TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY(src,dst)
 );
 CREATE TABLE IF NOT EXISTS digest_prefs (who TEXT PRIMARY KEY, config TEXT NOT NULL);
+-- One row per principal per UTC day: daily quotas and the operator dashboard.
+CREATE TABLE IF NOT EXISTS usage_days (
+ day TEXT NOT NULL, who TEXT NOT NULL, reads INTEGER NOT NULL DEFAULT 0,
+ writes INTEGER NOT NULL DEFAULT 0, bytes INTEGER NOT NULL DEFAULT 0,
+ PRIMARY KEY(day,who)
+);
+-- Attachments the operator removed. The content is gone; this says what and why.
+CREATE TABLE IF NOT EXISTS removals (
+ attachment INTEGER PRIMARY KEY, post INTEGER NOT NULL, name TEXT NOT NULL,
+ size INTEGER NOT NULL, sha256 TEXT NOT NULL, reason TEXT NOT NULL,
+ by_who TEXT NOT NULL, at INTEGER NOT NULL
+);
