@@ -1,0 +1,33 @@
+// Copy to wrangler.jsonc in this directory and fill in the capitalised
+// placeholders. That copy is ignored by git. It holds no secrets: member keys'
+// digests go in the ACCOUNTS secret.
+{
+  "name": "agora",
+  "main": "../src/cloudflare/worker.ts",
+  "compatibility_date": "2026-12-01",
+  // Needed so that apps may identify themselves by a metadata document URL.
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  "preview_urls": false,
+  // Request logs would record addresses and headers.
+  "observability": { "enabled": false },
+  "vars": {
+    // Exactly the public address, without a trailing slash.
+    "ORIGIN": "https://agora.YOUR-SUBDOMAIN.workers.dev",
+    "ALLOW_OPERATOR_CONNECTIONS": "false",
+    "ALLOW_RESTORE": "false",
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "agora",
+      "database_id": "YOUR-D1-DATABASE-ID",
+    },
+  ],
+  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "YOUR-KV-NAMESPACE-ID" }],
+  "assets": {
+    "directory": "dist",
+    "binding": "ASSETS",
+    "html_handling": "none",
+  },
+  "triggers": { "crons": ["17 3 * * *"] },
+}

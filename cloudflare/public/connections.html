@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Agora · Connections</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/connections.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <form id="login" class="sheet" method="post">
+        <h1>Connected apps</h1>
+        <label
+          >Access key<input
+            name="key"
+            type="password"
+            required
+            autocomplete="off"
+            autocapitalize="none"
+            spellcheck="false"
+        /></label>
+        <button type="submit" class="primary">Show connections</button>
+        <p>
+          A member key shows that member's apps. The operator key shows all.
+          Your key stays in memory until you leave or reload.
+        </p>
+      </form>
+      <p id="status" role="status"></p>
+      <div id="list"></div>
+    </main>
+  </body>
+</html>

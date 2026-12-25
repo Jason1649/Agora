@@ -6,7 +6,7 @@ import { defaultLimits, limiter, writes, type Limits } from "./limits.ts";
 import { defaultRetention, prune, type Retention } from "./retention.ts";
 import { sampling } from "./sampling.ts";
 import { freePlan, type Host, type Plan } from "./usage.ts";
-import type { Query } from "./room.ts";
+import type { Member, Query } from "./room.ts";
 
 export const idleSample = 16;
 // JSON-RPC messages accepted in one batch.
@@ -83,12 +83,16 @@ export function createService(options: Options) {
 
   return {
     // `req.url` must carry the public origin; browsers' Origin is checked against it.
-    async fetch(req: Request): Promise<Response> {
+    // A host that has authenticated the caller itself passes `verified`, which
+    // must come from its own checks and never from anything in the request.
+    async fetch(req: Request, verified?: Member): Promise<Response> {
       try {
-        const me = await identify(
-          req.headers.get("authorization")?.match(/^Bearer (.+)$/)?.[1] ?? "",
-          options.accounts,
-        );
+        const me =
+          verified ??
+          (await identify(
+            req.headers.get("authorization")?.match(/^Bearer (.+)$/)?.[1] ?? "",
+            options.accounts,
+          ));
         if (!me) return refuse(401, "Sign in required");
         const path = new URL(req.url).pathname;
         let next = req,

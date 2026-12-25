@@ -8,3 +8,7 @@ dist/
 coverage/
 *.pem
 *.key
+.wrangler/
+.dev.vars*
+cloudflare/wrangler.jsonc
+cloudflare/wrangler.toml

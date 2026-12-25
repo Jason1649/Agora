@@ -221,6 +221,11 @@ async function populate(c: ReturnType<typeof room>) {
     })
   ).id;
   await c.admin("remove_attachment", { id: spare, reason: "test" });
+  // Tables only the Cloudflare adapter writes must survive a restore too.
+  c.db.exec(
+    "INSERT INTO connections VALUES('c1','oak','d','app','https://a.test/cb',1,NULL);" +
+      "INSERT INTO attempts VALUES('key:x',1,1,2)",
+  );
   return { s, q, later, file, spare, data };
 }
 

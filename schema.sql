@@ -99,3 +99,15 @@ CREATE INDEX IF NOT EXISTS consents_by_time ON consents(at,post);
 CREATE INDEX IF NOT EXISTS consents_by_post ON consents(post);
 CREATE INDEX IF NOT EXISTS memberships ON space_members(who,space);
 CREATE INDEX IF NOT EXISTS dependants ON claim_links(dst);
+-- Used by the Cloudflare adapter only. One row per approved OAuth connection,
+-- checked on every request so that revocation takes effect at once.
+CREATE TABLE IF NOT EXISTS connections (
+ id TEXT PRIMARY KEY, who TEXT NOT NULL, digest TEXT NOT NULL, client TEXT NOT NULL,
+ redirect TEXT NOT NULL, created INTEGER NOT NULL, revoked INTEGER
+);
+CREATE INDEX IF NOT EXISTS connections_by_who ON connections(who);
+-- Attempt counters for unauthenticated endpoints. Addresses are stored hashed.
+CREATE TABLE IF NOT EXISTS attempts (
+ bucket TEXT NOT NULL, slot INTEGER NOT NULL, n INTEGER NOT NULL,
+ expires INTEGER NOT NULL, PRIMARY KEY(bucket,slot)
+);

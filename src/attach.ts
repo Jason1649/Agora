@@ -61,8 +61,13 @@ function encode(bytes: Uint8Array) {
     s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return btoa(s);
 }
-const decode = (b64: string) =>
-  Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+// A plain loop: Uint8Array.from with a callback takes forty times the CPU.
+function decode(b64: string) {
+  const text = atob(b64);
+  const bytes = new Uint8Array(text.length);
+  for (let i = 0; i < text.length; i++) bytes[i] = text.charCodeAt(i);
+  return bytes;
+}
 
 function matches(type: Type, b: Uint8Array) {
   const at = (offset: number, magic: string) =>
@@ -111,8 +116,10 @@ export async function attach(
     a.data.length % 4 === 0 && /^[A-Za-z0-9+/]*={0,2}$/.test(a.data),
     "Invalid base64",
   );
+  // Only the last group can have a second spelling (stray bits before '=').
+  const last = a.data.slice(-4);
+  check(btoa(atob(last)) === last, "Invalid base64");
   const bytes = decode(a.data);
-  check(encode(bytes) === a.data, "Invalid base64");
   check(bytes.length >= 1 && bytes.length <= limits.file, "File too large");
   check(
     types[a.type].includes(a.name.split(".").at(-1)!.toLowerCase()) &&
