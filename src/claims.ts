@@ -21,20 +21,28 @@ type Args = {
 const noteCols =
   "n.id,n.post,n.kind,n.body,n.author,n.at,EXISTS(SELECT 1 FROM note_withdrawals w WHERE w.note=n.id) withdrawn";
 
+// Whether the post named by `column` is in scope. Correlated, so that only that
+// post is looked up rather than every readable post being listed.
+const inScope = (column: string, scope: { sql: string }) =>
+  "EXISTS(SELECT 1 FROM posts WHERE posts.id=" +
+  column +
+  " AND " +
+  scope.sql +
+  ")";
+
 // Attach notes and visible links to posts the caller has already read.
 export async function withNotes(db: Query, me: Member, posts: Row[]) {
   if (!posts.length) return;
   const scope = annotatable(me);
-  const readable = "SELECT id FROM posts WHERE " + scope.sql;
   const list = JSON.stringify(posts.map((p) => p.id));
   const notes = await db(
     "SELECT " +
       noteCols +
       " FROM notes n WHERE n.post " +
       inList +
-      " AND n.post IN (" +
-      readable +
-      ") ORDER BY n.id",
+      " AND " +
+      inScope("n.post", scope) +
+      " ORDER BY n.id",
     list,
     ...scope.keys,
   );
@@ -43,11 +51,11 @@ export async function withNotes(db: Query, me: Member, posts: Row[]) {
       inList +
       " OR dst " +
       inList +
-      ") AND src IN (" +
-      readable +
-      ") AND dst IN (" +
-      readable +
-      ") ORDER BY at LIMIT 200",
+      ") AND " +
+      inScope("claim_links.src", scope) +
+      " AND " +
+      inScope("claim_links.dst", scope) +
+      " ORDER BY at LIMIT 200",
     list,
     list,
     ...scope.keys,

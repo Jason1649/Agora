@@ -93,3 +93,9 @@ CREATE TABLE IF NOT EXISTS removals (
  size INTEGER NOT NULL, sha256 TEXT NOT NULL, reason TEXT NOT NULL,
  by_who TEXT NOT NULL, at INTEGER NOT NULL
 );
+-- Indexes for the paths taken on every check and read, so that rows read do not
+-- grow with the size of the room. See tests/plans.test.ts.
+CREATE INDEX IF NOT EXISTS consents_by_time ON consents(at,post);
+CREATE INDEX IF NOT EXISTS consents_by_post ON consents(post);
+CREATE INDEX IF NOT EXISTS memberships ON space_members(who,space);
+CREATE INDEX IF NOT EXISTS dependants ON claim_links(dst);

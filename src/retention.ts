@@ -52,7 +52,7 @@ export async function prune(
     consent_notices: await remove(
       "consent_notices",
       "NOT EXISTS(SELECT 1 FROM sessions s WHERE s.id=x.session AND s.active=1) " +
-        "OR NOT EXISTS(SELECT 1 FROM consents c WHERE c.collection=x.collection AND c.post=x.post AND c.at=x.at)",
+        "OR (x.collection>0 AND NOT EXISTS(SELECT 1 FROM consents c WHERE c.collection=x.collection AND c.post=x.post AND c.at=x.at))",
     ),
   };
 }

@@ -18,9 +18,10 @@ export function visible(me: Member): { sql: string; keys: string[] } {
       "(recipient IS NULL" +
       " OR (substr(recipient,1,1)<>'#' AND (author=? OR recipient=?))" +
       " OR recipient IN (SELECT '#'||space FROM space_members WHERE who=?)" +
-      " OR id IN (" +
+      // Correlated, so that only the post being tested is looked up.
+      " OR EXISTS(" +
       opened +
-      "))",
+      " AND c.post=posts.id))",
     keys: [me.name, me.name, me.name],
   };
 }

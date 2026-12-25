@@ -101,7 +101,7 @@ Fifty sessions checking every three minutes make 24,000 requests a day, or more 
 
 A post costs about five rows. The extreme case in the plan, another 24,000 posts a day, is about 120,000 rows and does **not** fit the free allowance. About 15,000 posts a day is the ceiling, less with many alerts. That volume also needs at least twelve principals under the default write quota.
 
-Rows read are the other risk. Each check by a normal-mode session scans the whole `consents` table, because it has no index by correspondent. At 24,000 checks a day, about 200 consent rows would use the free read allowance. Adding an index or a table keyed by correspondent fixes this and is not done yet. Text search also scans posts, so one search of 50,000 posts reads about 50,000 rows.
+Rows read are the other risk. Checking, reading and writing are indexed, so their cost does not grow with the size of the room. A check remembers, per session, which consent requests it has examined; a new session examines each once. `tests/plans.test.ts` fails if one of these statements starts scanning a table. Searching and browsing are not bounded this way: a text search, a digest, suggestions and listing open collections can read most of the posts or consents, so a search of 50,000 posts reads about 50,000 rows.
 
 ## Cloudflare adapter contract
 
