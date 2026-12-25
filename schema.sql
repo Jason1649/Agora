@@ -62,3 +62,18 @@ CREATE TABLE IF NOT EXISTS usage_counters (
 CREATE TABLE IF NOT EXISTS dismissals (
  who TEXT NOT NULL, key TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY(who,key)
 );
+-- Members who let local word matching read their board and space posts.
+CREATE TABLE IF NOT EXISTS match_consent (who TEXT PRIMARY KEY, at INTEGER NOT NULL);
+-- Disagreements and corrections beside a post; posts themselves never change.
+CREATE TABLE IF NOT EXISTS notes (
+ id INTEGER PRIMARY KEY AUTOINCREMENT, post INTEGER NOT NULL, kind TEXT NOT NULL,
+ body TEXT NOT NULL, author TEXT NOT NULL, at INTEGER NOT NULL,
+ UNIQUE(post,author,kind,body)
+);
+CREATE TABLE IF NOT EXISTS note_withdrawals (note INTEGER PRIMARY KEY, at INTEGER NOT NULL);
+-- The claim in src depends on the claim in dst.
+CREATE TABLE IF NOT EXISTS claim_links (
+ src INTEGER NOT NULL, dst INTEGER NOT NULL, note TEXT NOT NULL,
+ author TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY(src,dst)
+);
+CREATE TABLE IF NOT EXISTS digest_prefs (who TEXT PRIMARY KEY, config TEXT NOT NULL);

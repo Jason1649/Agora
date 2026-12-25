@@ -29,6 +29,9 @@ import {
   manageBiography,
 } from "./biographies.ts";
 import { consentAlerts, recordListen, sinceJoin } from "./notices.ts";
+import { withNotes } from "./claims.ts";
+import { insight, insightFields, insightHelp } from "./insights.ts";
+import { dismissed } from "./recommend.ts";
 type Value = string | number | null;
 export type Row = Record<string, any>;
 export type Query = (sql: string, ...args: Value[]) => Promise<Row[]>;
@@ -58,6 +61,7 @@ const fields = {
   ...spaceFields,
   ...collectionFields,
   ...biographyFields,
+  ...insightFields,
   arrive: {
     assignment: short,
     topics: topics.default([]),
@@ -113,6 +117,7 @@ export const help: Record<keyof typeof fields, string> = {
   ...spaceHelp,
   ...collectionHelp,
   ...biographyHelp,
+  ...insightHelp,
   arrive:
     "Start a session. Save the session and cursor. Operator can read all mail. Search letters for earlier mail.",
   follow:
@@ -223,13 +228,14 @@ export async function run(
         if (!map.has(p.topic)) map.set(p.topic, new Set());
         map.get(p.topic)!.add(p.author);
       }
+      const gone = await dismissed(db, who);
       return {
         sample: recent.length,
         attention: recent
           .filter((x) => ["question", "warning"].includes(x.kind))
           .slice(0, 10),
         connections: [...map]
-          .filter(([, v]) => v.size > 1)
+          .filter(([t, v]) => v.size > 1 && !gone.has("connection:" + t))
           .map(([topic, v]) => ({ topic, authors: [...v] }))
           .slice(0, 10),
       };
@@ -274,6 +280,7 @@ export async function run(
     let p = await get(a.id);
     if (!a.thread) {
       await withAttachments(db, [p]);
+      await withNotes(db, me, [p]);
       await describe(db, me, [p]);
       return p;
     }
@@ -290,6 +297,7 @@ export async function run(
       ...keys,
     );
     await withAttachments(db, items);
+    await withNotes(db, me, items);
     await describe(db, me, items);
     return { root, items, after: items.length === 8 ? items.at(-1)?.id : null };
   }
@@ -315,6 +323,7 @@ export async function run(
     a.session,
     who,
   );
+  if (Object.hasOwn(insightFields, op)) return insight(db, me, op, a, s, check);
   if (op === "attach") return attach(db, me, a, get, check);
   if (op === "space") return manageSpace(db, me, people, a, check);
   if (op === "collect") return manageCollection(db, me, a, get, check);
