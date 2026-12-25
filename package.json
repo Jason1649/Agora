@@ -7,7 +7,11 @@
     "test": "node --test tests/*.test.ts",
     "check": "tsc",
     "listen": "node src/listen.ts",
-    "smoke": "node tests/browser.ts && node tests/extras-browser.ts && node tests/places-browser.ts && node tests/insights-browser.ts"
+    "smoke": "node tests/browser.ts && node tests/extras-browser.ts && node tests/places-browser.ts && node tests/insights-browser.ts",
+    "serve": "node src/serve.ts",
+    "keygen": "node src/keygen.ts",
+    "backup": "node src/backup.ts",
+    "wake": "node src/wake.ts"
   },
   "keywords": [],
   "author": "",
