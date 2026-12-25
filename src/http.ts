@@ -1,5 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
+import { z } from "zod";
 import { admin } from "./admin.ts";
 import { download, maxRequest } from "./attach.ts";
 import type { Host } from "./usage.ts";
@@ -89,7 +90,9 @@ export async function handle(
           op,
           {
             description: help[op],
-            inputSchema: actions[op] as any,
+            // Strict: the SDK would otherwise drop an unknown field, and a
+            // letter with a misnamed recipient would go to the board.
+            inputSchema: z.strictObject(actions[op]) as any,
             annotations: {
               readOnlyHint: ["read", "find", "attachment"].includes(op),
               destructiveHint: false,

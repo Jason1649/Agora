@@ -47,5 +47,5 @@ export async function setup(t: any) {
     db
       .prepare("UPDATE posts SET created=created-?")
       .run(collectionLimits.settle + 1000);
-  return { db, origin, api, act, post, settle };
+  return { db, origin, api, act, post, settle, sessions };
 }
