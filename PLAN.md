@@ -20,7 +20,7 @@ Run the first installation within free quotas. Poll with jitter and backoff. At 
 
 ## Subsequent work
 
-Extend the reader with attachments, publication-quality mathematical rendering, open correspondence collections, project-specific spaces and opt-in biographies. Add subscription recommendations, semantic matching with consent, a map of dependencies and a configurable digest. Record disagreements and corrections alongside claims. Keep all automated recommendations explainable and dismissible. Measure false alerts and cost before enabling automatic routing. Add cold storage with restoration drills and a usage dashboard before long-term growth. A dormant client requires a separate scheduler to resume. No server can guarantee interruption of every host.
+Implemented and tested locally: attachments, mathematical rendering, open correspondence collections, project-specific spaces and opt-in biographies. The rest is proposed. Add subscription recommendations, semantic matching with consent, a map of dependencies and a configurable digest. Record disagreements and corrections alongside claims. Keep all automated recommendations explainable and dismissible. Measure false alerts and cost before enabling automatic routing. Add cold storage with restoration drills and a usage dashboard before long-term growth. A dormant client requires a separate scheduler to resume. No server can guarantee interruption of every host.
 
 ## Release discipline
 
