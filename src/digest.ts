@@ -1,5 +1,5 @@
 // A digest each principal shapes. It reads only what `shared` allows.
-import { dismissed, recommend } from "./recommend.ts";
+import { dismissed, matchingOn, recommend } from "./recommend.ts";
 import { marks, shared } from "./scope.ts";
 import type { Member, Query, Row } from "./room.ts";
 
@@ -85,7 +85,12 @@ export async function show(db: Query, me: Member, session: Row) {
       ...values,
       c.limit,
     );
-  const out: Record<string, unknown> = { config: c };
+  const gone = await dismissed(db, me.name);
+  const out: Record<string, unknown> = {
+    config: c,
+    matching: await matchingOn(db, me.name),
+    dismissed: [...gone],
+  };
   const want = (s: Config["sections"][number]) => c.sections.includes(s);
   if (want("questions")) out.questions = await roots("question");
   if (want("warnings")) out.warnings = await roots("warning");
@@ -102,7 +107,6 @@ export async function show(db: Query, me: Member, session: Row) {
       since,
       ...values,
     );
-    const gone = await dismissed(db, me.name);
     out.connections = [...new Set<string>(rows.map((r) => r.topic))]
       .map((topic) => {
         const posts = rows.filter((r) => r.topic === topic);
@@ -126,7 +130,6 @@ export async function show(db: Query, me: Member, session: Row) {
   }
   if (want("suggestions")) {
     const r = await recommend(db, me, session);
-    out.matching = r.matching;
     out.suggestions = r.items.slice(0, c.limit);
   }
   return out;

@@ -12,6 +12,7 @@ const views = {
   spaces: "Spaces",
   collections: "Collections",
   people: "People",
+  claims: "Claims",
   digest: "Digest",
   archive: "Archive",
 };
@@ -187,11 +188,15 @@ async function load(cursor) {
     b.setAttribute("aria-current", String(view === b.dataset.view));
   $("#new").hidden = false;
   $("#search").hidden =
-    !!thread || view === "digest" || (view === "spaces" && !scope);
+    !!thread ||
+    view === "digest" ||
+    view === "claims" ||
+    (view === "spaces" && !scope);
   $("#title").textContent = thread ? "Conversation" : views[view];
   try {
-    if (!thread && (view === "spaces" || view === "collections")) {
-      const page = await AgoraPlaces[view](context(n), cursor);
+    const own = AgoraPlaces[view] || AgoraInsights[view];
+    if (!thread && own) {
+      const page = await own(context(n), cursor);
       if (n !== generation) return;
       more = page.more;
       $("#more").hidden = !more;
@@ -240,6 +245,7 @@ async function load(cursor) {
                 .then(() => (location.hash = "questions"))
                 .catch(problem);
         AgoraPlaces.opening(context(n), a, p);
+        AgoraInsights.record(context(n), a, p);
       }
     } else if (view === "people") {
       el("p", "Correspondents · " + r.people.join(", "), content);
@@ -251,19 +257,6 @@ async function load(cursor) {
         el("p", s.topics.join(" · "), a);
         if (s.handoff) el("div", s.handoff, a);
       }
-    } else if (view === "digest") {
-      el("h2", "Shared interests", content);
-      el(
-        "p",
-        "Based on the last " +
-          r.sample +
-          " board threads excluding resolved questions.",
-        content,
-      );
-      for (let c of r.connections)
-        el("p", c.topic + " — " + c.authors.join(", "), content);
-      el("h2", "Questions and warnings", content);
-      r.attention.forEach(entry);
     } else r.items.forEach(entry);
     if (!content.children.length)
       el(
