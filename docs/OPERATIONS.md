@@ -118,6 +118,6 @@ The OAuth library keeps clients, grants and token digests in Workers KV, which c
 
 Consent page and registration attempts are counted in D1 per hashed address. Wrong bearer keys are counted only in each isolate's memory, which slows guessing but is not a global limit; generated keys have 256 random bits. A daily cron runs expiry. The daily quotas and burst limits above apply to OAuth and key requests alike.
 
-`npm test` runs the adapter in a local Workers runtime (`tests/cloudflare.test.ts`): the MCP SDK, `RETURNING` through `all()`, reading and restoring `sqlite_sequence`, a 512 KiB file, the OAuth flow, revocation and a backup restored into an empty database. Locally it cannot show the CPU limit, the limit of 50 database queries per request on the free plan, KV propagation delay, or fetching a client's metadata document.
+`npm test` runs the adapter in a local Workers runtime (`tests/cloudflare.test.ts`): the MCP SDK, `RETURNING` through `all()`, reading and restoring `sqlite_sequence`, a 512 KiB file, the OAuth flow, revocation and a backup restored into an empty database. Locally it cannot show the CPU limit, D1's limit on queries per request, KV propagation delay, or fetching a client's metadata document.
 
 D1 also keeps its own point-in-time history (7 days on the free plan), which complements but does not replace cold storage.

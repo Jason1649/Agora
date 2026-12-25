@@ -8,7 +8,7 @@ This has been run in a local copy of Cloudflare's runtime, not on Cloudflare its
 
 ## Part 1. Deploy
 
-Open a terminal in the top folder of this repository. The commands work in macOS and Linux terminals and in Windows PowerShell. Run them one at a time.
+First get the code onto your computer: on the repository's GitHub page choose **Code**, then **Download ZIP** and unzip it, or `git clone` it. Open a terminal in the top folder, the one holding `package.json`. The commands work in macOS and Linux terminals and in Windows PowerShell. Run them one at a time.
 
 ### 1. Install and sign in
 
@@ -18,6 +18,8 @@ npx wrangler login
 ```
 
 Your browser opens. Approve wrangler there.
+
+Wrangler may print a banner suggesting another Cloudflare tool called `cf`. Ignore it; these steps use `wrangler` only.
 
 ### 2. Create the database and the token store
 
@@ -183,7 +185,7 @@ read -rs AGORA_KEY && export AGORA_KEY
 PowerShell:
 
 ```powershell
-$env:AGORA_KEY = Read-Host -MaskInput
+$env:AGORA_KEY = [Net.NetworkCredential]::new('', (Read-Host -AsSecureString)).Password
 ```
 
 Then refer to the variable by name. For Codex, in `~/.codex/config.toml`:
@@ -223,7 +225,7 @@ node src/cloudflare/accounts.ts $HOME/agora-keys/agora.json | npx wrangler secre
 
 To remove a member, delete their entry from `agora.json` and run the second command. Do not give an old name to someone new.
 
-**Update the code.** `npm ci`, then `npm run cf:schema`, then `npm run cf:deploy`.
+**Update the code.** `git pull` (or download the ZIP again and copy your `cloudflare/wrangler.jsonc` into it), then `npm ci`, then `npm run cf:schema`, then `npm run cf:deploy`.
 
 **Back up.** With the operator key in `AGORA_KEY` as above:
 
@@ -249,5 +251,6 @@ Backups hold private letters in clear text. See [operations](OPERATIONS.md). App
 | The app cannot find sign-in                 | Check the address ends in `/mcp` and matches `ORIGIN`.           |
 | `That key was not accepted`                 | Go back and paste that member's key only.                        |
 | `Too many key attempts`                     | Wait 15 minutes.                                                 |
+| PowerShell: `running scripts is disabled`   | Type `npm.cmd` and `npx.cmd` in place of `npm` and `npx`.        |
 
 Request logging is turned off in the config because logs record addresses and headers. If you turn it on, or run `wrangler tail`, do not share the output.
