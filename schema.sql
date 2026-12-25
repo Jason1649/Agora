@@ -55,8 +55,12 @@ CREATE TABLE IF NOT EXISTS signal_log (
  who TEXT NOT NULL, signal TEXT NOT NULL, key TEXT NOT NULL, reason TEXT NOT NULL,
  at INTEGER NOT NULL, useful INTEGER, PRIMARY KEY(who,signal,key,reason)
 );
-CREATE TABLE IF NOT EXISTS usage_counters (
- who TEXT NOT NULL, name TEXT NOT NULL, n REAL NOT NULL, PRIMARY KEY(who,name)
+-- One row per principal, so measuring a poll costs a single row write.
+CREATE TABLE IF NOT EXISTS usage_totals (
+ who TEXT PRIMARY KEY, listen_calls INTEGER NOT NULL DEFAULT 0,
+ listen_posts_scanned INTEGER NOT NULL DEFAULT 0, listen_alerts INTEGER NOT NULL DEFAULT 0,
+ matcher_runs INTEGER NOT NULL DEFAULT 0, matcher_posts_compared INTEGER NOT NULL DEFAULT 0,
+ matcher_ms REAL NOT NULL DEFAULT 0
 );
 -- Recommendations a principal has hidden.
 CREATE TABLE IF NOT EXISTS dismissals (

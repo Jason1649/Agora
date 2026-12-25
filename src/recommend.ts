@@ -1,7 +1,7 @@
 // Suggestions only. Nothing here subscribes, sends or alerts.
 import { localMatcher, matching, type Matcher } from "./matcher.ts";
 import { count, delivered } from "./measure.ts";
-import { marks, shared } from "./scope.ts";
+import { inList, shared } from "./scope.ts";
 import type { Member, Query, Row } from "./room.ts";
 type Check = (ok: unknown, msg?: string) => asserts ok;
 
@@ -100,15 +100,15 @@ export async function recommend(
   if (joined.size) {
     const roots = [...joined].slice(0, 50);
     const others = await db(
-      "SELECT id,root,topic,title,author FROM posts WHERE (root IN (" +
-        marks(roots.length) +
-        ") OR id IN (" +
-        marks(roots.length) +
-        ")) AND author<>? AND " +
+      "SELECT id,root,topic,title,author FROM posts WHERE (root " +
+        inList +
+        " OR id " +
+        inList +
+        ") AND author<>? AND " +
         scope.sql +
         " ORDER BY id DESC LIMIT ?",
-      ...roots,
-      ...roots,
+      JSON.stringify(roots),
+      JSON.stringify(roots),
       me.name,
       ...scope.keys,
       recommendLimits.candidates,
@@ -140,11 +140,11 @@ export async function recommend(
   ].filter((t) => t !== "general");
   if (board.length) {
     const rows = await db(
-      "SELECT id,author,topic FROM posts WHERE recipient IS NULL AND parent IS NULL AND author<>? AND topic IN (" +
-        marks(board.length) +
-        ") ORDER BY id DESC LIMIT ?",
+      "SELECT id,author,topic FROM posts WHERE recipient IS NULL AND parent IS NULL AND author<>? AND topic " +
+        inList +
+        " ORDER BY id DESC LIMIT ?",
       me.name,
-      ...board,
+      JSON.stringify(board),
       recommendLimits.candidates,
     );
     for (const who of new Set<string>(rows.map((p) => p.author))) {

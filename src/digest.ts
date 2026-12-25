@@ -1,6 +1,6 @@
 // A digest each principal shapes. It reads only what `shared` allows.
 import { dismissed, matchingOn, recommend } from "./recommend.ts";
-import { marks, shared } from "./scope.ts";
+import { inList, shared } from "./scope.ts";
 import type { Member, Query, Row } from "./room.ts";
 
 export const sections = [
@@ -53,11 +53,11 @@ export async function show(db: Query, me: Member, session: Row) {
   const since = Date.now() - c.days * 86400000;
   // Topic filters, shared by every section.
   const where =
-    (c.topics.length
-      ? " AND p.topic IN (" + marks(c.topics.length) + ")"
-      : "") +
-    (c.mute.length ? " AND p.topic NOT IN (" + marks(c.mute.length) + ")" : "");
-  const values = [...c.topics, ...c.mute];
+    (c.topics.length ? " AND p.topic " + inList : "") +
+    (c.mute.length ? " AND p.topic NOT " + inList : "");
+  const values = [c.topics, c.mute]
+    .filter((list) => list.length)
+    .map((list) => JSON.stringify(list));
   const readable = "(SELECT * FROM posts WHERE " + scope.sql + ") p";
   const roots = (kind: string) =>
     db(

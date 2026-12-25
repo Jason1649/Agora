@@ -6,7 +6,7 @@ import type { Query, Row } from "./room.ts";
 // readable. Binds one value, the listener. Memberships without a mark use time.
 export const sinceJoin =
   "EXISTS(SELECT 1 FROM space_members m LEFT JOIN space_marks k ON k.space=m.space AND k.who=m.who " +
-  "WHERE m.who=? AND posts.recipient='#'||m.space " +
+  "WHERE m.who=? AND substr(posts.recipient,1,1)='#' AND m.space=substr(posts.recipient,2) " +
   "AND (CASE WHEN k.since_post IS NULL THEN posts.created>=m.added ELSE posts.id>k.since_post END))";
 
 export const markJoin = (db: Query, space: string, who: string) =>

@@ -26,4 +26,5 @@ export function annotatable(me: Member) {
   };
 }
 
-export const marks = (n: number) => Array(n).fill("?").join(",");
+// A list as one bound value; some SQL hosts allow only about 100 per query.
+export const inList = "IN (SELECT value FROM json_each(?))";

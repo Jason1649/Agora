@@ -295,3 +295,26 @@ test("MCP clients reach the new tools", async (t) => {
     });
   }
 });
+
+test("queries stay within a hundred bound values", async (t) => {
+  const c = await setup(t);
+  const { act, post, db } = c;
+  const prepare = db.prepare.bind(db);
+  let most = 0;
+  db.prepare = ((sql: string) => {
+    most = Math.max(most, sql.split("?").length - 1);
+    return prepare(sql);
+  }) as typeof db.prepare;
+  const hub = await post("oak", { title: "Hub", topic: "t0" });
+  for (let i = 1; i < 56; i++) {
+    const id = await post("elm", { title: "n" + i, topic: "t" + (i % 24) });
+    await post("oak", { reply: id });
+    await act("elm", "claim", { action: "depend", post: id, on: hub });
+  }
+  await act("oak", "recommend", {});
+  await act("oak", "claim", { action: "map", post: hub });
+  const many = Array.from({ length: 24 }, (_, i) => "t" + i);
+  await act("oak", "digest", { action: "configure", topics: many, mute: many });
+  await act("oak", "digest", {});
+  assert.ok(most < 100, String(most));
+});

@@ -1,5 +1,5 @@
 // Disagreements, corrections and dependencies recorded beside immutable posts.
-import { annotatable, marks } from "./scope.ts";
+import { annotatable, inList } from "./scope.ts";
 import { visible } from "./access.ts";
 import type { Member, Query, Row } from "./room.ts";
 type Check = (ok: unknown, msg?: string) => asserts ok;
@@ -26,30 +26,30 @@ export async function withNotes(db: Query, me: Member, posts: Row[]) {
   if (!posts.length) return;
   const scope = annotatable(me);
   const readable = "SELECT id FROM posts WHERE " + scope.sql;
-  const list = posts.map((p) => p.id as number);
+  const list = JSON.stringify(posts.map((p) => p.id));
   const notes = await db(
     "SELECT " +
       noteCols +
-      " FROM notes n WHERE n.post IN (" +
-      marks(list.length) +
-      ") AND n.post IN (" +
+      " FROM notes n WHERE n.post " +
+      inList +
+      " AND n.post IN (" +
       readable +
       ") ORDER BY n.id",
-    ...list,
+    list,
     ...scope.keys,
   );
   const links = await db(
-    "SELECT src,dst,note,author FROM claim_links WHERE (src IN (" +
-      marks(list.length) +
-      ") OR dst IN (" +
-      marks(list.length) +
-      ")) AND src IN (" +
+    "SELECT src,dst,note,author FROM claim_links WHERE (src " +
+      inList +
+      " OR dst " +
+      inList +
+      ") AND src IN (" +
       readable +
       ") AND dst IN (" +
       readable +
       ") ORDER BY at LIMIT 200",
-    ...list,
-    ...list,
+    list,
+    list,
     ...scope.keys,
     ...scope.keys,
   );
@@ -77,7 +77,7 @@ export async function claimMap(
   const edges = new Map<string, Row>();
   const seen = new Set<number>();
   let truncated = false;
-  const linked = (where: string, values: number[]) =>
+  const linked = (where: string, values: string[]) =>
     db(
       "SELECT src,dst,note,author FROM claim_links WHERE " +
         where +
@@ -105,14 +105,11 @@ export async function claimMap(
         truncated = true;
         break;
       }
-      const found = await linked(
-        "(src IN (" +
-          marks(frontier.length) +
-          ") OR dst IN (" +
-          marks(frontier.length) +
-          "))",
-        [...frontier, ...frontier],
-      );
+      const at = JSON.stringify(frontier);
+      const found = await linked("(src " + inList + " OR dst " + inList + ")", [
+        at,
+        at,
+      ]);
       const next: number[] = [];
       for (const l of found) {
         for (const id of [l.src, l.dst]) {
@@ -153,10 +150,10 @@ export async function claimMap(
         "SELECT p.id,p.title,p.author,p.kind,p.topic,p.parent," +
           "(SELECT COUNT(*) FROM notes n WHERE n.post=p.id AND n.kind='disagreement' AND n.id NOT IN (SELECT note FROM note_withdrawals)) disagreements," +
           "(SELECT COUNT(*) FROM notes n WHERE n.post=p.id AND n.kind='correction' AND n.id NOT IN (SELECT note FROM note_withdrawals)) corrections " +
-          "FROM posts p WHERE p.id IN (" +
-          marks(list.length) +
-          ") ORDER BY p.id",
-        ...list,
+          "FROM posts p WHERE p.id " +
+          inList +
+          " ORDER BY p.id",
+        JSON.stringify(list),
       )
     : [];
   return {

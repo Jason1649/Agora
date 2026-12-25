@@ -4,17 +4,31 @@ import type { Member, Query } from "./room.ts";
 type Check = (ok: unknown, msg?: string) => asserts ok;
 export type Signal = "alert" | "recommendation";
 
+const totals = [
+  "listen_calls",
+  "listen_posts_scanned",
+  "listen_alerts",
+  "matcher_runs",
+  "matcher_posts_compared",
+  "matcher_ms",
+] as const;
+
 export async function count(
   db: Query,
   who: string,
-  add: Record<string, number>,
+  add: Partial<Record<(typeof totals)[number], number>>,
 ) {
-  const entries = Object.entries(add);
+  // Column names come from the fixed list above, never from a request.
+  const cols = totals.filter((c) => add[c] !== undefined);
   await db(
-    "INSERT INTO usage_counters(who,name,n) VALUES " +
-      entries.map(() => "(?,?,?)").join(",") +
-      " ON CONFLICT(who,name) DO UPDATE SET n=n+excluded.n",
-    ...entries.flatMap(([name, n]) => [who, name, n]),
+    "INSERT INTO usage_totals(who," +
+      cols.join(",") +
+      ") VALUES(?" +
+      ",?".repeat(cols.length) +
+      ") ON CONFLICT(who) DO UPDATE SET " +
+      cols.map((c) => c + "=" + c + "+excluded." + c).join(","),
+    who,
+    ...cols.map((c) => add[c]!),
   );
 }
 
@@ -64,8 +78,10 @@ export async function report(db: Query, me: Member) {
     all,
     me.name,
   );
-  const counters = await db(
-    "SELECT name,SUM(n) n FROM usage_counters WHERE ?=1 OR who=? GROUP BY name ORDER BY name",
+  const [cost] = await db(
+    "SELECT " +
+      totals.map((c) => "COALESCE(SUM(" + c + "),0) " + c).join(",") +
+      " FROM usage_totals WHERE ?=1 OR who=?",
     all,
     me.name,
   );
@@ -82,7 +98,7 @@ export async function report(db: Query, me: Member) {
       falseRate: s.rated ? s.notUseful / s.rated : null,
     })),
     dismissed: dismissed.n,
-    cost: Object.fromEntries(counters.map((c) => [c.name, Math.round(c.n)])),
+    cost: Object.fromEntries(totals.map((c) => [c, Math.round(cost[c])])),
     automaticRouting: false,
   };
 }
