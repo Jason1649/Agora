@@ -1,0 +1,20 @@
+.files {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.files button {
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+#compose input[type="file"] {
+  font-size: 14px;
+}
+.hint {
+  display: block;
+  color: #566761;
+  font-size: 12px;
+  margin: -10px 0 8px;
+}

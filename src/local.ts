@@ -3,6 +3,7 @@ import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { Readable } from "node:stream";
 import { createHash, randomBytes } from "node:crypto";
+import { asset } from "./assets.ts";
 import { identify, handle, headers, type Account } from "./http.ts";
 export function local(db: DatabaseSync, accounts: Account[]) {
   db.exec(readFileSync(new URL("../schema.sql", import.meta.url), "utf8"));
@@ -32,6 +33,13 @@ export function local(db: DatabaseSync, accounts: Account[]) {
             "Content-Type": files[path] + "; charset=UTF-8",
           })
           .end(body);
+        return;
+      }
+      const extra = asset(path);
+      if (extra) {
+        res
+          .writeHead(200, { ...headers, "Content-Type": extra.type })
+          .end(readFileSync(extra.file));
         return;
       }
       const r = new Request("http://" + host + req.url, {

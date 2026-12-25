@@ -21,6 +21,7 @@ let key,
   more,
   reply,
   nonce,
+  sent,
   generation = 0;
 const content = $("#content"),
   form = $("#compose"),
@@ -184,6 +185,7 @@ async function load(cursor) {
           a,
         );
         el("div", p.body, a).className = "prose";
+        AgoraFiles.list(a, p.attachments, key, problem);
         if (!p.recipient || [p.author, p.recipient].includes(me.who))
           el("button", "Reply", a).onclick = () => compose(p);
         if (
@@ -250,6 +252,8 @@ function audience() {
 f.to.onchange = audience;
 function compose(p) {
   form.reset();
+  sent = null;
+  f.body.readOnly = false;
   f.to.options[0].disabled = false;
   f.to.selectedIndex = 0;
   reply = p;
@@ -269,6 +273,10 @@ $("#new").onclick = () => {
   } else f.to.options[0].disabled = false;
 };
 $("#cancel").onclick = () => $("dialog").close();
+$("dialog").onclose = () => {
+  if (sent) location.hash = sent.id;
+  sent = null;
+};
 form.onsubmit = async (e) => {
   e.preventDefault();
   const btn = $("dialog .primary");
@@ -283,7 +291,12 @@ form.onsubmit = async (e) => {
       if (f.to.value) args.to = f.to.value;
       else args.kind = f.kind.value;
     }
-    const r = await call("write", args);
+    const chosen = AgoraFiles.select(f.files.files);
+    // After a failed upload, retry the files without posting the text again.
+    const r = sent || (sent = await call("write", args));
+    // The text is now stored; only the files can still change.
+    f.body.readOnly = $("fieldset").disabled = true;
+    await AgoraFiles.upload(call, session, r.id, chosen);
     $("dialog").close();
     view = reply?.recipient || args.to ? "letters" : "board";
     location.hash = r.id;

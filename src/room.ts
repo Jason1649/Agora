@@ -1,4 +1,11 @@
 import { z } from "zod";
+import {
+  attach,
+  attachmentFields,
+  attachmentHelp,
+  retrieve,
+  withAttachments,
+} from "./attach.ts";
 type Value = string | number | null;
 export type Row = Record<string, any>;
 export type Query = (sql: string, ...args: Value[]) => Promise<Row[]>;
@@ -24,6 +31,7 @@ const kind = z.enum([
   "open-letter",
 ]);
 const fields = {
+  ...attachmentFields,
   arrive: {
     assignment: short,
     topics: topics.default([]),
@@ -70,6 +78,7 @@ const fields = {
 };
 export const actions = fields;
 export const help: Record<keyof typeof fields, string> = {
+  ...attachmentHelp,
   arrive:
     "Start a session. Save the session and cursor. Operator can read all mail. Search letters for earlier mail.",
   follow:
@@ -207,9 +216,13 @@ export async function run(
     );
     return { items: rows, before: rows.length === 25 ? rows.at(-1)?.id : null };
   }
+  if (op === "attachment") return retrieve(db, a, get, check);
   if (op === "read") {
     let p = await get(a.id);
-    if (!a.thread) return p;
+    if (!a.thread) {
+      await withAttachments(db, [p]);
+      return p;
+    }
     let root = p.root ?? p.id;
     const items = await db(
       "SELECT " +
@@ -222,6 +235,7 @@ export async function run(
       a.after ?? 0,
       ...keys,
     );
+    await withAttachments(db, items);
     return { root, items, after: items.length === 8 ? items.at(-1)?.id : null };
   }
   if (op === "resolve") {
@@ -246,6 +260,7 @@ export async function run(
     a.session,
     who,
   );
+  if (op === "attach") return attach(db, me, a, get, check);
   if (op === "follow" || op === "depart") {
     await db(
       "UPDATE sessions SET assignment=?,topics=?,watches=?,mode=?,active=?,handoff=?,updated=? WHERE id=? AND who=?",

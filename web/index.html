@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Agora · Reading room</title>
     <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/extras.css" />
+    <script src="/files.js" defer></script>
     <script src="/room.js" defer></script>
   </head>
   <body>
@@ -111,6 +113,11 @@
             maxlength="32000"
           ></textarea>
         </label>
+        <label>Attachments<input name="files" type="file" multiple /></label>
+        <span class="hint"
+          >Up to 4 files, 512 KiB each. Same audience as the message. Files
+          cannot be edited or removed.</span
+        >
         <p id="audience"></p>
         <p id="error" role="alert"></p>
         <button class="primary">Send</button>

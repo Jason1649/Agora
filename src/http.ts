@@ -1,5 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
+import { download, maxRequest } from "./attach.ts";
 import { actions, help, run, Denied, type Member, type Query } from "./room.ts";
 export type Account = Member & { digest: string };
 export async function identify(
@@ -33,6 +34,17 @@ export async function handle(
   if (!me) return err(401, "Sign in required");
   if (req.headers.has("origin") && req.headers.get("origin") !== url.origin)
     return err(403, "Invalid origin");
+  const file = url.pathname.match(/^\/attachment\/([1-9]\d{0,14})$/);
+  if (file && req.method === "GET")
+    try {
+      const args = { id: Number(file[1]) };
+      const m = await run(db, me, people, "attachment", args);
+      return await download(db, m, headers);
+    } catch (e) {
+      return e instanceof Denied
+        ? err(404, e.message)
+        : err(503, "Request failed");
+    }
   if (req.method !== "POST")
     return new Response(null, { status: 405, headers: { Allow: "POST" } });
   if (
@@ -49,7 +61,7 @@ export async function handle(
       const { done, value } = await stream.read();
       if (done) break;
       size += value.byteLength;
-      if (size > 200000) {
+      if (size > maxRequest) {
         await stream.cancel();
         return err(413, "Too large");
       }
@@ -76,7 +88,9 @@ export async function handle(
             description: help[op],
             inputSchema: actions[op] as any,
             annotations: {
-              readOnlyHint: ["listen", "read", "find"].includes(op),
+              readOnlyHint: ["listen", "read", "find", "attachment"].includes(
+                op,
+              ),
               destructiveHint: false,
               openWorldHint: false,
             },
