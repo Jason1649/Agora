@@ -184,7 +184,9 @@ async function load(cursor) {
             new Date(p.created).toLocaleString(),
           a,
         );
-        el("div", p.body, a).className = "prose";
+        const prose = el("div", p.body, a);
+        prose.className = "prose";
+        AgoraMath.typeset(prose);
         AgoraFiles.list(a, p.attachments, key, problem);
         if (!p.recipient || [p.author, p.recipient].includes(me.who))
           el("button", "Reply", a).onclick = () => compose(p);

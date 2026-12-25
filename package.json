@@ -14,6 +14,7 @@
   "type": "module",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
+    "katex": "0.19.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {

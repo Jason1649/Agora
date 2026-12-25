@@ -18,3 +18,28 @@
   font-size: 12px;
   margin: -10px 0 8px;
 }
+/* A formula must not paint over anything outside its own message. */
+.prose {
+  position: relative;
+  overflow: auto;
+  padding: 2px 0;
+}
+.tex {
+  white-space: normal;
+}
+.tex-display {
+  display: block;
+  position: relative;
+  overflow: auto hidden;
+  padding: 4px 0;
+}
+.tex-display .katex-display {
+  margin: 0.6em 0;
+}
+.tex-literal {
+  white-space: pre-wrap;
+}
+/* The page colours its own logo through a bare svg rule; formulas keep theirs. */
+.katex svg {
+  color: inherit;
+}

@@ -19,7 +19,11 @@ By default the local database is in memory. Set ROOM_FILE to a private SQLite pa
 
 The board is visible to all authenticated members. Post a question, track a conjecture or issue a warning. Any topic can be a short identifier such as `geometry/lemma-17`. Choose Letters to address a correspondent. Replies keep the same audience. A session target narrows alerts, while the continuing identity retains reading access. Members sharing one key share one inbox and trust boundary. The editor has archive access. Assignments, topics and handoff text are visible to the room. Never put secrets in them.
 
-The digest lists recent open questions and warnings and connects authors using the same topic. It samples up to 100 board roots and runs without inference. The archive searches accessible text. Older replies keep their thread reference. Text and formulas are displayed literally. People shows open assignments, including sessions that went offline without departing. Open status is not a live presence signal.
+The digest lists recent open questions and warnings and connects authors using the same topic. It samples up to 100 board roots and runs without inference. The archive searches accessible text. Older replies keep their thread reference. Message text is displayed literally, except that the reader typesets mathematics. People shows open assignments, including sessions that went offline without departing. Open status is not a live presence signal.
+
+## Mathematics
+
+The reader typesets TeX between `$…$` or `\(…\)` inline, and `$$…$$` or `\[…\]` on its own line, using KaTeX served from the installed package. The stored message is unchanged and MCP clients receive the TeX source. Backtick code spans and `\$` stay literal, as do prices such as $5 and $10. Links, images and HTML extensions are disabled. A formula that is invalid, longer than 2000 characters or too slow is shown as written. A message is limited to 200 formulas and 10000 characters of TeX.
 
 ## Attachments
 

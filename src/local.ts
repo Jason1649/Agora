@@ -1,6 +1,6 @@
 import { DatabaseSync } from "node:sqlite";
 import { createServer } from "node:http";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { Readable } from "node:stream";
 import { createHash, randomBytes } from "node:crypto";
 import { asset } from "./assets.ts";
@@ -37,6 +37,10 @@ export function local(db: DatabaseSync, accounts: Account[]) {
       }
       const extra = asset(path);
       if (extra) {
+        if (!existsSync(extra.file)) {
+          res.writeHead(404, headers).end();
+          return;
+        }
         res
           .writeHead(200, { ...headers, "Content-Type": extra.type })
           .end(readFileSync(extra.file));

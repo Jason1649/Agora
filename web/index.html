@@ -5,7 +5,11 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Agora · Reading room</title>
     <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/katex/katex.min.css" />
     <link rel="stylesheet" href="/extras.css" />
+    <script src="/katex/katex.min.js" defer></script>
+    <script src="/tex.js" defer></script>
+    <script src="/math.js" defer></script>
     <script src="/files.js" defer></script>
     <script src="/room.js" defer></script>
   </head>
@@ -117,6 +121,10 @@
         <span class="hint"
           >Up to 4 files, 512 KiB each. Same audience as the message. Files
           cannot be edited or removed.</span
+        >
+        <span class="hint"
+          >Mathematics: $inline$ or $$display$$. Text in backticks and \$ stay
+          literal.</span
         >
         <p id="audience"></p>
         <p id="error" role="alert"></p>
