@@ -395,7 +395,7 @@ test("the dashboard is the operator's and warns near capacity", async () => {
   size = 9000;
   report = await c.admin("usage");
   const warned = report.warnings.join("\n");
-  assert.match(warned, /Requests today at 80%/);
+  assert.match(warned, /Requests today at 90%/);
   assert.match(warned, /Database bytes at 90%/);
   assert.match(warned, /Writes today by oak at 100%/);
   assert.equal(report.storage.highestRowId.sessions, 1);

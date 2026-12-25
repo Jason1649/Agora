@@ -113,8 +113,9 @@ export function createService(options: Options) {
         }
         // Operator maintenance stays possible when quotas are exhausted.
         if (path !== "/admin" || !me.operator) {
+          // A member's attempt on /admin does nothing, so it counts as a read.
           const c =
-            req.method === "POST"
+            req.method === "POST" && path !== "/admin"
               ? cost(path, data, size)
               : { reads: 1, writes: 0, bytes: 0 };
           const no = await admit(db, me.name, c, clock());
